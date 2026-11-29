@@ -18,6 +18,12 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.tooling.preview.Preview
 import console.Console
 import console.ConsoleView
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.ui.graphics.Color
+import console.TouchControls
 
 private const val STEP_NANOS = 1_000_000_000L / 60
 
@@ -52,14 +58,23 @@ fun App() {
         }
     }
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .focusRequester(focusRequester)
-            .focusable()
-            .onKeyEvent { machine.controls.onKey(it) },
-        contentAlignment = Alignment.Center,
+            .background(Color(0xFF1A1C2C))
+            .safeContentPadding(),
     ) {
-        ConsoleView(machine.screen, frame)
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .focusRequester(focusRequester)
+                .focusable()
+                .onKeyEvent { machine.controls.onKey(it) },
+            contentAlignment = Alignment.Center,
+        ) {
+            ConsoleView(machine.screen, frame)
+        }
+        TouchControls(machine.controls)
     }
 }
