@@ -6,36 +6,68 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 
+/** One button. A tap that starts and ends between two updates is still seen once. */
+private class Button {
+    private var held = false
+    private var tapped = false
+    private var wasDown = false
+
+    val down: Boolean get() = held || tapped
+    val pressed: Boolean get() = down && !wasDown
+
+    fun set(value: Boolean) {
+        held = value
+        if (value) tapped = true
+    }
+
+    fun endFrame() {
+        wasDown = held
+        tapped = false
+    }
+}
+
 class Controls {
-    var up = false
-    var down = false
-    var left = false
-    var right = false
-    var a = false
-    var b = false
+    private val upButton = Button()
+    private val downButton = Button()
+    private val leftButton = Button()
+    private val rightButton = Button()
+    private val aButton = Button()
+    private val bButton = Button()
 
-    private var prevUp = false
-    private var prevDown = false
-    private var prevLeft = false
-    private var prevRight = false
-    private var prevA = false
-    private var prevB = false
+    var up: Boolean
+        get() = upButton.down
+        set(value) = upButton.set(value)
+    var down: Boolean
+        get() = downButton.down
+        set(value) = downButton.set(value)
+    var left: Boolean
+        get() = leftButton.down
+        set(value) = leftButton.set(value)
+    var right: Boolean
+        get() = rightButton.down
+        set(value) = rightButton.set(value)
+    var a: Boolean
+        get() = aButton.down
+        set(value) = aButton.set(value)
+    var b: Boolean
+        get() = bButton.down
+        set(value) = bButton.set(value)
 
-    val upPressed: Boolean get() = up && !prevUp
-    val downPressed: Boolean get() = down && !prevDown
-    val leftPressed: Boolean get() = left && !prevLeft
-    val rightPressed: Boolean get() = right && !prevRight
-    val aPressed: Boolean get() = a && !prevA
-    val bPressed: Boolean get() = b && !prevB
+    val upPressed: Boolean get() = upButton.pressed
+    val downPressed: Boolean get() = downButton.pressed
+    val leftPressed: Boolean get() = leftButton.pressed
+    val rightPressed: Boolean get() = rightButton.pressed
+    val aPressed: Boolean get() = aButton.pressed
+    val bPressed: Boolean get() = bButton.pressed
 
     /** Call once after every game update. */
     fun endFrame() {
-        prevUp = up
-        prevDown = down
-        prevLeft = left
-        prevRight = right
-        prevA = a
-        prevB = b
+        upButton.endFrame()
+        downButton.endFrame()
+        leftButton.endFrame()
+        rightButton.endFrame()
+        aButton.endFrame()
+        bButton.endFrame()
     }
 
     /** Returns true if the key was one we handle. */
