@@ -3,7 +3,6 @@ package console
 import kotlin.math.abs
 
 class PongGame : Game {
-    override var exitRequested = false
     private companion object {
         const val PADDLE_W = 3
         const val PADDLE_H = 20
@@ -11,7 +10,19 @@ class PongGame : Game {
         const val PLAYER_X = 4
         const val AI_X = SCREEN_SIZE - 4 - PADDLE_W
         const val WIN_SCORE = 7
+        const val BALL_MOVE_EVERY = 2 // the ball moves once per this many updates (higher = slower)
     }
+
+    override var exitRequested = false
+    override val title = "PONG"
+    override val help = listOf(
+        "MOVE YOUR PADDLE UP AND",
+        "DOWN WITH THE ARROWS",
+        "",
+        "HIT THE BALL PAST THE",
+        "COMPUTER TO SCORE",
+        "FIRST TO 7 POINTS WINS",
+    )
 
     private var playerY = (SCREEN_SIZE - PADDLE_H) / 2
     private var aiY = (SCREEN_SIZE - PADDLE_H) / 2
@@ -19,6 +30,7 @@ class PongGame : Game {
     private var ballY = 0
     private var dx = 0
     private var dy = 0
+    private var ballTick = 0
     private var playerScore = 0
     private var aiScore = 0
 
@@ -31,6 +43,7 @@ class PongGame : Game {
         ballY = SCREEN_SIZE / 2
         dx = 2 * direction
         dy = 1
+        ballTick = 0
     }
 
     /** Where the ball hits the paddle decides the bounce angle. */
@@ -48,7 +61,8 @@ class PongGame : Game {
             exitRequested = true
             return
         }
-        // Player movement
+
+        // Player movement (every update, so the paddle stays responsive)
         if (controls.up) playerY -= 2
         if (controls.down) playerY += 2
         playerY = playerY.coerceIn(0, SCREEN_SIZE - PADDLE_H)
@@ -58,7 +72,11 @@ class PongGame : Game {
         if (aiY < target) aiY += 1 else if (aiY > target) aiY -= 1
         aiY = aiY.coerceIn(0, SCREEN_SIZE - PADDLE_H)
 
-        // Ball movement
+        // The ball only moves on some updates, which makes it slower
+        ballTick++
+        if (ballTick < BALL_MOVE_EVERY) return
+        ballTick = 0
+
         ballX += dx
         ballY += dy
 

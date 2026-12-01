@@ -93,13 +93,13 @@ class CodePuzzleGame : Game {
         const val FWD = 1
         const val TURN_LEFT = 2
         const val TURN_RIGHT = 3
-        const val REPEAT_2 = 4 // REPEAT 2 .. REPEAT 6 are 4 .. 8
+        const val REPEAT_2 = 4 // REPEAT 2 . REPEAT 6 are 4 . 8
         const val REPEAT_6 = 8
         const val END = 9
         const val OP_COUNT = 10
 
         val NAMES = listOf(
-            "-", "FWD", "LEFT", "RIGHT",
+            "-", "MOVE", "TURN L", "TURN R",
             "REPEAT 2", "REPEAT 3", "REPEAT 4", "REPEAT 5", "REPEAT 6", "END",
         )
 
@@ -118,6 +118,19 @@ class CodePuzzleGame : Game {
     private class LoopFrame(val start: Int, var remaining: Int)
 
     override var exitRequested = false
+    override val title = "LOOPY"
+    override val help = listOf(
+        "GUIDE THE ROBOT TO THE",
+        "YELLOW GOAL BY WRITING A",
+        "SHORT PROGRAM",
+        "",
+        "UP DOWN  PICK A LINE",
+        "LEFT RIGHT  CHANGE IT",
+        "Z  RUN THE PROGRAM",
+        "",
+        "MOVE GOES ONE STEP AHEAD",
+        "REPEAT AND END MAKE A LOOP",
+    )
 
     private var levelIndex = 0
     private var level = LEVELS[0]
@@ -341,8 +354,17 @@ class CodePuzzleGame : Game {
         screen.fillRect(px + NOSE_X[dir], py + NOSE_Y[dir], 2, 2, 2)
     }
 
+    private fun colorFor(op: Int): Int = when (op) {
+        NOP -> 14
+        FWD -> 11
+        TURN_LEFT, TURN_RIGHT -> 3
+        else -> 5 // REPEAT and END
+    }
+
     private fun drawProgram(screen: Screen) {
-        screen.fillRect(PANEL_X, PANEL_Y, PANEL_W, level.maxLines * ROW + 2, 8)
+        val panelH = level.maxLines * ROW + 2
+        screen.fillRect(PANEL_X - 1, PANEL_Y - 1, PANEL_W + 2, panelH + 2, 14) // border
+        screen.fillRect(PANEL_X, PANEL_Y, PANEL_W, panelH, 0)
 
         var depth = 0
         for (i in 0 until level.maxLines) {
@@ -355,11 +377,7 @@ class CodePuzzleGame : Game {
             if (editing) screen.fillRect(PANEL_X + 1, rowY, PANEL_W - 2, ROW, 9)
             if (running) screen.fillRect(PANEL_X + 1, rowY, PANEL_W - 2, ROW, 6)
 
-            val color = when {
-                editing || running -> 12
-                op == NOP -> 14
-                else -> 13
-            }
+            val color = if (editing || running) 12 else colorFor(op)
             if (editing) screen.drawChar('>', PANEL_X + 2, rowY + 2, 4)
             screen.drawText(NAMES[op], PANEL_X + 8 + depth * 4, rowY + 2, color)
 
@@ -372,9 +390,10 @@ class CodePuzzleGame : Game {
 
         when (mode) {
             Mode.EDIT -> {
-                message?.let { screen.drawTextCentered(it, 94, 2, scale = 2) }
-                screen.drawTextCentered("UP DOWN LINE  LEFT RIGHT PICK", 108, 13)
-                screen.drawTextCentered("Z RUN  X MENU", 117, 13)
+                message?.let { screen.drawTextCentered(it, 90, 2, scale = 2) }
+                screen.drawTextCentered("UP DOWN TO CHOOSE A LINE", 104, 13)
+                screen.drawTextCentered("LEFT RIGHT TO PICK A CODE LINE", 112, 13)
+                screen.drawTextCentered("Z RUN  X MENU", 120, 13)
             }
             Mode.RUN -> {
                 screen.drawTextCentered("RUNNING", 94, 4, scale = 2)

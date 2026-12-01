@@ -3,11 +3,26 @@ package console
 class SnakeGame : Game {
     private companion object {
         const val CELL = 8
-        const val GRID = SCREEN_SIZE / CELL
-        const val MOVE_EVERY = 8 // updates between moves (60 updates per second)
+        const val GRID = 14 // 14 x 14 cells = 112 x 112 pixels
+        const val OFFSET_X = 8 // left margin: leaves room for the border
+        const val OFFSET_Y = 12 // top margin: leaves room for the score and the border
+        const val BORDER = 1
+
+        const val START_EVERY = 20 // updates per move at the start (60 updates = 1 second)
+        const val MIN_EVERY = 10 // the fastest the snake will ever go
+        const val FOODS_PER_SPEEDUP = 2 // eat this many to go one step faster
     }
 
     override var exitRequested = false
+    override val title = "SNAKE"
+    override val help = listOf(
+        "STEER THE SNAKE WITH THE",
+        "ARROWS",
+        "",
+        "EAT RED FOOD TO GROW",
+        "STAY INSIDE THE BORDER",
+        "AND AVOID YOUR TAIL",
+    )
 
     private val body = ArrayDeque<Int>() // first element is the head
     private var dirX = 1
@@ -66,8 +81,10 @@ class SnakeGame : Game {
         else if (controls.left && dirX == 0) { nextX = -1; nextY = 0 }
         else if (controls.right && dirX == 0) { nextX = 1; nextY = 0 }
 
+        // The snake starts slow and speeds up a little as you eat
+        val moveEvery = (START_EVERY - score / FOODS_PER_SPEEDUP).coerceAtLeast(MIN_EVERY)
         tick++
-        if (tick < MOVE_EVERY) return
+        if (tick < moveEvery) return
         tick = 0
 
         dirX = nextX
@@ -77,7 +94,7 @@ class SnakeGame : Game {
         val ny = head / GRID + dirY
 
         if (nx !in 0 until GRID || ny !in 0 until GRID) {
-            dead = true // hit a wall
+            dead = true // hit the border
             return
         }
 
@@ -96,19 +113,41 @@ class SnakeGame : Game {
         }
     }
 
-    private fun cell(screen: Screen, index: Int, color: Int) {
-        screen.fillRect((index % GRID) * CELL, (index / GRID) * CELL, CELL - 1, CELL - 1, color)
+    private fun drawCell(screen: Screen, index: Int, color: Int) {
+        screen.fillRect(
+            OFFSET_X + (index % GRID) * CELL,
+            OFFSET_Y + (index / GRID) * CELL,
+            CELL - 1,
+            CELL - 1,
+            color,
+        )
+    }
+
+    private fun drawBorder(screen: Screen) {
+        val size = GRID * CELL
+        val left = OFFSET_X - BORDER
+        val top = OFFSET_Y - BORDER
+        val outer = size + BORDER * 2
+        screen.fillRect(left, top, outer, BORDER, 12) // top
+        screen.fillRect(left, OFFSET_Y + size, outer, BORDER, 12) // bottom
+        screen.fillRect(left, top, BORDER, outer, 12) // left
+        screen.fillRect(OFFSET_X + size, top, BORDER, outer, 12) // right
     }
 
     override fun draw(screen: Screen) {
         screen.clear(0)
-        screen.drawNumber(score, 4, 4, 15, scale = 3) // big faint score behind the snake
+        screen.drawText("SCORE $score", OFFSET_X, 3, 13)
 
-        if (food >= 0) cell(screen, food, 2)
-        body.forEachIndexed { i, c -> cell(screen, c, if (i == 0) 5 else 6) }
+        // Playing field, then its border, then the food and snake on top
+        screen.fillRect(OFFSET_X, OFFSET_Y, GRID * CELL, GRID * CELL, 15)
+        drawBorder(screen)
+
+        if (food >= 0) drawCell(screen, food, 2)
+        body.forEachIndexed { i, c -> drawCell(screen, c, if (i == 0) 5 else 6) }
 
         if (dead) {
-            screen.fillRect(10, 44, 108, 40, 0)
+            screen.fillRect(10, 44, 108, 40, 12)
+            screen.fillRect(11, 45, 106, 38, 0)
             screen.drawTextCentered("GAME OVER", 50, 2, scale = 2)
             screen.drawTextCentered("SCORE $score", 66, 12)
             screen.drawTextCentered("Z RETRY  X MENU", 74, 14)

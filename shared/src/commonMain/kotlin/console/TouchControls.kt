@@ -26,7 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import console.Controls
+import androidx.compose.foundation.layout.BoxWithConstraints
 
 /** A button that reports true while a finger or mouse button is held down on it. */
 @Composable
@@ -54,27 +54,31 @@ private fun HoldButton(label: String, onHold: (Boolean) -> Unit, modifier: Modif
 
 @Composable
 fun TouchControls(controls: Controls, modifier: Modifier = Modifier) {
-    val key = 60.dp
-    Row(
-        modifier = modifier.fillMaxWidth().padding(12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // Direction pad
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            HoldButton("^", { controls.up = it }, Modifier.size(key))
-            Row {
-                HoldButton("<", { controls.left = it }, Modifier.size(key))
-                Spacer(Modifier.size(key))
-                HoldButton(">", { controls.right = it }, Modifier.size(key))
-            }
-            HoldButton("v", { controls.down = it }, Modifier.size(key))
-        }
+    BoxWithConstraints(modifier.fillMaxWidth().padding(12.dp)) {
+        // 5 buttons + the gap between X and Z (16dp) + a guaranteed gap between the groups (32dp)
+        val key = ((maxWidth - 16.dp - 32.dp) / 5).coerceIn(40.dp, 60.dp)
 
-        // Action buttons: X goes back to the menu, Z selects or runs
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            HoldButton("X", { controls.b = it }, Modifier.size(key))
-            HoldButton("Z", { controls.a = it }, Modifier.size(key))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // Direction pad
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                HoldButton("^", { controls.up = it }, Modifier.size(key))
+                Row {
+                    HoldButton("<", { controls.left = it }, Modifier.size(key))
+                    Spacer(Modifier.size(key))
+                    HoldButton(">", { controls.right = it }, Modifier.size(key))
+                }
+                HoldButton("v", { controls.down = it }, Modifier.size(key))
+            }
+
+            // Action buttons: X goes back to the menu, Z selects or runs
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                HoldButton("X", { controls.b = it }, Modifier.size(key))
+                HoldButton("Z", { controls.a = it }, Modifier.size(key))
+            }
         }
     }
 }

@@ -8,6 +8,17 @@ class PuzzleGame : Game {
     }
 
     override var exitRequested = false
+    override val title = "SLIDE"
+    override val help = listOf(
+        "PUT THE TILES IN ORDER",
+        "1 TO 8 ROW BY ROW",
+        "",
+        "PRESS AN ARROW AND A TILE",
+        "SLIDES THAT WAY INTO THE",
+        "EMPTY SPACE",
+        "",
+        "GREEN TILES ARE CORRECT",
+    )
 
     private val tiles = IntArray(N * N) // 0 means the empty space
     private var blank = N * N - 1
