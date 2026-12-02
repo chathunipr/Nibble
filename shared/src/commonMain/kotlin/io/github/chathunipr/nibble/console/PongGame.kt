@@ -35,6 +35,10 @@ class PongGame : Game {
     private var playerScore = 0
     private var aiScore = 0
 
+    /** Set once someone reaches [WIN_SCORE]. The game waits for Z before starting a new match. */
+    internal var playerWon: Boolean? = null
+        private set
+
     init {
         resetBall(direction = 1)
     }
@@ -60,6 +64,10 @@ class PongGame : Game {
     override fun update(controls: Controls) {
         if (controls.bPressed) {
             exitRequested = true
+            return
+        }
+        if (playerWon != null) {
+            if (controls.aPressed) newMatch()
             return
         }
 
@@ -109,9 +117,17 @@ class PongGame : Game {
         }
 
         if (playerScore >= WIN_SCORE || aiScore >= WIN_SCORE) {
-            playerScore = 0
-            aiScore = 0
+            playerWon = playerScore >= WIN_SCORE
         }
+    }
+
+    private fun newMatch() {
+        playerScore = 0
+        aiScore = 0
+        playerWon = null
+        playerY = (SCREEN_SIZE - PADDLE_H) / 2
+        aiY = (SCREEN_SIZE - PADDLE_H) / 2
+        resetBall(direction = 1)
     }
 
     override fun draw(screen: Screen) {
@@ -130,5 +146,13 @@ class PongGame : Game {
         // Scores
         screen.drawNumber(playerScore, 40, 4, 12, scale = 2)
         screen.drawNumber(aiScore, SCREEN_SIZE - 46, 4, 12, scale = 2)
+
+        playerWon?.let { won ->
+            screen.fillRect(10, 44, 108, 40, 12)
+            screen.fillRect(11, 45, 106, 38, 0)
+            screen.drawTextCentered(if (won) "YOU WIN!" else "CPU WINS", 50, if (won) 5 else 2, scale = 2)
+            screen.drawTextCentered("$playerScore - $aiScore", 66, 12)
+            screen.drawTextCentered("Z PLAY AGAIN  X MENU", 74, 14)
+        }
     }
 }
