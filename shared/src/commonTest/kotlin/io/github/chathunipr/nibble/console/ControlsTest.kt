@@ -41,4 +41,25 @@ class ControlsTest {
 
         assertTrue(controls.bPressed)
     }
+
+    @Test
+    fun quickReleaseAndPressBetweenTwoUpdatesCountsAsANewPress() {
+        val controls = Controls()
+        controls.right = true
+        controls.endFrame() // held through one update
+        controls.right = false
+        controls.right = true // released and pressed again before the next update
+
+        assertTrue(controls.rightPressed)
+    }
+
+    @Test
+    fun keyRepeatWhileHeldIsNotANewPress() {
+        val controls = Controls()
+        controls.left = true
+        controls.endFrame()
+        controls.left = true // the keyboard repeats the key-down event
+
+        assertFalse(controls.leftPressed)
+    }
 }

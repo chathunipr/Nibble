@@ -6,23 +6,27 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 
-/** One button. A tap that starts and ends between two updates is still seen once. */
+/**
+ * One button. A tap that starts and ends between two updates is still seen once, and so is a quick
+ * release-and-press of a held button that happens between two updates.
+ */
 private class Button {
     private var held = false
     private var tapped = false
-    private var wasDown = false
+    private var newPress = false
 
     val down: Boolean get() = held || tapped
-    val pressed: Boolean get() = down && !wasDown
+    val pressed: Boolean get() = newPress
 
     fun set(value: Boolean) {
+        if (value && !held) newPress = true // key repeat (down while already held) is not a new press
         held = value
         if (value) tapped = true
     }
 
     fun endFrame() {
-        wasDown = held
         tapped = false
+        newPress = false
     }
 }
 
