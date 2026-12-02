@@ -205,7 +205,7 @@ supplies a window to draw in:
 
 | Module / source set          | What it contains                       | Non-blank lines of Kotlin |
 |------------------------------|----------------------------------------|--------------------------:|
-| `shared/src/commonMain`      | Everything above                       | 1182                      |
+| `shared/src/commonMain`      | Everything above                       | 1209                      |
 | `androidApp`                 | `MainActivity` that calls `App()`      | 21                        |
 | `desktopApp`                 | A window that calls `App()`            | 11                        |
 | `webApp`                     | `ComposeViewport` that calls `App()`   | 9                         |
