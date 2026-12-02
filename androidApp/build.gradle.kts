@@ -20,11 +20,11 @@ dependencies {
 }
 
 android {
-    namespace = "org.example.project"
+    namespace = "io.github.chathunipr.nibble"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "org.example.project"
+        applicationId = "io.github.chathunipr.nibble"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
