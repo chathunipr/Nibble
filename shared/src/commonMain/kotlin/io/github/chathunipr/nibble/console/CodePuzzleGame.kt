@@ -15,7 +15,9 @@ private class Level(
 
 private val LEVELS = listOf(
     Level(
-        "FIRST STEPS", maxLines = 5, startDir = 1,
+        name = "FIRST STEPS",
+        maxLines = 5,
+        startDir = 1,
         rows = listOf(
             ".......",
             ".......",
@@ -27,7 +29,9 @@ private val LEVELS = listOf(
         ),
     ),
     Level(
-        "TURNS", maxLines = 8, startDir = 0,
+        name = "TURNS",
+        maxLines = 8,
+        startDir = 0,
         rows = listOf(
             ".......",
             "..#....",
@@ -39,7 +43,9 @@ private val LEVELS = listOf(
         ),
     ),
     Level(
-        "LOOPS", maxLines = 8, startDir = 0,
+        name = "LOOPS",
+        maxLines = 8,
+        startDir = 0,
         rows = listOf(
             "......G",
             ".......",
@@ -51,7 +57,9 @@ private val LEVELS = listOf(
         ),
     ),
     Level(
-        "STAIRS", maxLines = 7, startDir = 1,
+        name = "STAIRS",
+        maxLines = 7,
+        startDir = 1,
         rows = listOf(
             "######G",
             "#####..",
@@ -63,7 +71,9 @@ private val LEVELS = listOf(
         ),
     ),
     Level(
-        "NESTING", maxLines = 7, startDir = 1,
+        name = "NESTING",
+        maxLines = 7,
+        startDir = 1,
         rows = listOf(
             "S......",
             "######.",
@@ -77,47 +87,48 @@ private val LEVELS = listOf(
 )
 
 class CodePuzzleGame : Game {
-    private companion object {
-        const val GRID = 7
-        const val CELL = 9
-        const val MAP_X = 3
-        const val MAP_Y = 13
-        const val PANEL_X = 70
-        const val PANEL_Y = 13
-        const val PANEL_W = 56
-        const val ROW = 9
-        const val STEP_TICKS = 12 // updates per robot action (60 updates = 1 second)
+    internal companion object {
+        private const val GRID = 7
+        private const val CELL = 9
+        private const val MAP_X = 3
+        private const val MAP_Y = 13
+        private const val PANEL_X = 70
+        private const val PANEL_Y = 13
+        private const val PANEL_W = 56
+        private const val ROW = 9
+        private const val STEP_TICKS = 12 // updates per robot action (60 updates = 1 second)
 
         // The instruction set. A program line is just one of these numbers.
         const val NOP = 0
         const val FWD = 1
         const val TURN_LEFT = 2
         const val TURN_RIGHT = 3
-        const val REPEAT_2 = 4 // REPEAT 2 . REPEAT 6 are 4 . 8
+        const val REPEAT_2 = 4 // REPEAT 2 to REPEAT 6 are the numbers 4 to 8
         const val REPEAT_6 = 8
         const val END = 9
-        const val OP_COUNT = 10
+        private const val OP_COUNT = 10
 
-        val NAMES = listOf(
+        private val NAMES = listOf(
             "-", "MOVE", "TURN L", "TURN R",
             "REPEAT 2", "REPEAT 3", "REPEAT 4", "REPEAT 5", "REPEAT 6", "END",
         )
 
         // Direction vectors: 0 = up, 1 = right, 2 = down, 3 = left
-        val DX = intArrayOf(0, 1, 0, -1)
-        val DY = intArrayOf(-1, 0, 1, 0)
+        private val DX = intArrayOf(0, 1, 0, -1)
+        private val DY = intArrayOf(-1, 0, 1, 0)
 
         // Where the robot's "nose" dot sits inside its body for each direction
-        val NOSE_X = intArrayOf(3, 5, 3, 1)
-        val NOSE_Y = intArrayOf(1, 3, 5, 3)
+        private val NOSE_X = intArrayOf(3, 5, 3, 1)
+        private val NOSE_Y = intArrayOf(1, 3, 5, 3)
     }
 
-    private enum class Mode { EDIT, RUN, FAILED, SOLVED, FINISHED }
+    internal enum class Mode { EDIT, RUN, FAILED, SOLVED, FINISHED }
 
     /** One open REPEAT: where its body starts and how many runs are left. */
     private class LoopFrame(val start: Int, var remaining: Int)
 
     override var exitRequested = false
+        private set
     override val title = "LOOPY"
     override val help = listOf(
         "GUIDE THE ROBOT TO THE",
@@ -132,12 +143,18 @@ class CodePuzzleGame : Game {
         "REPEAT AND END MAKE A LOOP",
     )
 
-    private var levelIndex = 0
+    /** How many levels there are. */
+    internal val levelCount: Int get() = LEVELS.size
+
+    internal var levelIndex = 0
+        private set
     private var level = LEVELS[0]
     private var program = IntArray(8)
     private var cursor = 0
-    private var mode = Mode.EDIT
-    private var message: String? = null
+    internal var mode = Mode.EDIT
+        private set
+    internal var message: String? = null
+        private set
 
     // Robot and interpreter state
     private var rx = 0

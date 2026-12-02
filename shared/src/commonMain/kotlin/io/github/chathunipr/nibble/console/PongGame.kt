@@ -14,6 +14,7 @@ class PongGame : Game {
     }
 
     override var exitRequested = false
+        private set
     override val title = "PONG"
     override val help = listOf(
         "MOVE YOUR PADDLE UP AND",
@@ -54,7 +55,7 @@ class PongGame : Game {
 
     private fun overlapsPaddle(paddleX: Int, paddleY: Int): Boolean =
         ballX + BALL >= paddleX && ballX <= paddleX + PADDLE_W &&
-                ballY + BALL >= paddleY && ballY <= paddleY + PADDLE_H
+            ballY + BALL >= paddleY && ballY <= paddleY + PADDLE_H
 
     override fun update(controls: Controls) {
         if (controls.bPressed) {

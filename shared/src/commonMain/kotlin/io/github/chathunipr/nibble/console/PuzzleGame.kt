@@ -8,6 +8,7 @@ class PuzzleGame : Game {
     }
 
     override var exitRequested = false
+        private set
     override val title = "SLIDE"
     override val help = listOf(
         "PUT THE TILES IN ORDER",
@@ -22,8 +23,10 @@ class PuzzleGame : Game {
 
     private val tiles = IntArray(N * N) // 0 means the empty space
     private var blank = N * N - 1
-    private var moves = 0
-    private var solved = false
+    internal var moves = 0
+        private set
+    internal var solved = false
+        private set
 
     init {
         shuffle()
@@ -60,6 +63,9 @@ class PuzzleGame : Game {
         solved = false
     }
 
+    /** A copy of the board, row by row. 0 is the empty space. */
+    internal fun board(): List<Int> = tiles.toList()
+
     private fun isSolved(): Boolean = (0 until N * N - 1).all { tiles[it] == it + 1 }
 
     override fun update(controls: Controls) {
@@ -74,12 +80,14 @@ class PuzzleGame : Game {
 
         val x = blank % N
         val y = blank / N
-        var target = -1
         // Pressing a direction slides the neighbouring tile that way, into the gap
-        if (controls.upPressed && y < N - 1) target = blank + N
-        else if (controls.downPressed && y > 0) target = blank - N
-        else if (controls.leftPressed && x < N - 1) target = blank + 1
-        else if (controls.rightPressed && x > 0) target = blank - 1
+        val target = when {
+            controls.upPressed && y < N - 1 -> blank + N
+            controls.downPressed && y > 0 -> blank - N
+            controls.leftPressed && x < N - 1 -> blank + 1
+            controls.rightPressed && x > 0 -> blank - 1
+            else -> -1
+        }
 
         if (target >= 0) {
             swap(target)

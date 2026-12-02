@@ -14,6 +14,7 @@ class SnakeGame : Game {
     }
 
     override var exitRequested = false
+        private set
     override val title = "SNAKE"
     override val help = listOf(
         "STEER THE SNAKE WITH THE",
@@ -30,8 +31,10 @@ class SnakeGame : Game {
     private var nextX = 1
     private var nextY = 0
     private var food = -1
-    private var score = 0
-    private var dead = false
+    internal var score = 0
+        private set
+    internal var dead = false
+        private set
     private var tick = 0
 
     init {
@@ -65,6 +68,11 @@ class SnakeGame : Game {
         }
     }
 
+    private fun turn(x: Int, y: Int) {
+        nextX = x
+        nextY = y
+    }
+
     override fun update(controls: Controls) {
         if (controls.bPressed) {
             exitRequested = true
@@ -76,10 +84,12 @@ class SnakeGame : Game {
         }
 
         // Remember the requested direction, but never allow a 180-degree turn
-        if (controls.up && dirY == 0) { nextX = 0; nextY = -1 }
-        else if (controls.down && dirY == 0) { nextX = 0; nextY = 1 }
-        else if (controls.left && dirX == 0) { nextX = -1; nextY = 0 }
-        else if (controls.right && dirX == 0) { nextX = 1; nextY = 0 }
+        when {
+            controls.up && dirY == 0 -> turn(0, -1)
+            controls.down && dirY == 0 -> turn(0, 1)
+            controls.left && dirX == 0 -> turn(-1, 0)
+            controls.right && dirX == 0 -> turn(1, 0)
+        }
 
         // The snake starts slow and speeds up a little as you eat
         val moveEvery = (START_EVERY - score / FOODS_PER_SPEEDUP).coerceAtLeast(MIN_EVERY)
