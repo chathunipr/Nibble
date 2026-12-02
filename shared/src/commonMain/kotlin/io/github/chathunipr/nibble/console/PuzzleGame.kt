@@ -54,11 +54,13 @@ class PuzzleGame : Game {
         blank = N * N - 1
 
         var previous = -1
-        repeat(200) {
-            val options = neighbours(blank).filter { it != previous }
-            previous = blank
-            swap(options.random())
-        }
+        do {
+            repeat(200) {
+                val options = neighbours(blank).filter { it != previous }
+                previous = blank
+                swap(options.random())
+            }
+        } while (isSolved()) // a random shuffle can, rarely, land back on the solved board
         moves = 0
         solved = false
     }

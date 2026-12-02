@@ -59,6 +59,16 @@ class GamesTest {
     }
 
     @Test
+    fun shuffledSlidePuzzleIsNeverAlreadySolved() {
+        val solvedBoard = (1..8).toList() + 0
+        repeat(200) {
+            val puzzle = PuzzleGame()
+            assertTrue(puzzle.board() != solvedBoard)
+            assertFalse(puzzle.solved)
+        }
+    }
+
+    @Test
     fun slidePuzzleCountsOnlyRealMoves() {
         val puzzle = PuzzleGame()
         val before = puzzle.board()
