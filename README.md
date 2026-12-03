@@ -13,6 +13,15 @@ a 3 × 5 pixel font and six buttons, and it ships with four built-in games:
 The whole console (the game loop, the screen, the font, the input handling, the four games and the Compose UI) is
 written once in `commonMain` and runs unchanged on Android, desktop and the web.
 
+## Demo video
+
+A short screencast of all four games running on desktop, the web and Android, and a look at how the shared code is
+organised. Click the picture to watch it on YouTube.
+
+[![Nibble demo video on YouTube](https://img.youtube.com/vi/xjnBkHeTruM/hqdefault.jpg)](https://youtu.be/xjnBkHeTruM)
+
+**▶ Watch the demo:** https://youtu.be/xjnBkHeTruM
+
 ## Screenshots
 
 The menu and each game running on every tested platform. Click a screenshot to see it at full size.
